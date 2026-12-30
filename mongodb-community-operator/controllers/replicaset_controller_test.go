@@ -1539,6 +1539,19 @@ func TestGetMongoDBImage(t *testing.T) {
 			version:          "6.0.5",
 			expectedImage:    "quay.io/mongodb/mongodb-enterprise-server:6.0.5-ubi8",
 		},
+		"Mirrored Quay Community image": {
+			mongodbRepoUrl:   "mirror.example.com/quay.io/mongodb/",
+			mongodbImage:     "mongodb-community-server",
+			mongodbImageType: "ubi8",
+			version:          "9.0.8",
+			expectedImage:    "mirror.example.com/quay.io/mongodb/mongodb-community-server:9.0.8-ubi8",
+		},
+		"Mirrored Community image without an image type": {
+			mongodbRepoUrl: "mirror.example.com/docker.io/mongodb",
+			mongodbImage:   "mongodb-community-server",
+			version:        "9.0.8",
+			expectedImage:  "mirror.example.com/docker.io/mongodb/mongodb-community-server:9.0.8",
+		},
 		"Overridden Ubuntu Community image": {
 			mongodbRepoUrl:   "docker.io/mongodb",
 			mongodbImage:     "mongodb-community-server",

@@ -1,0 +1,36 @@
+name: Publish MongoDB operator with mirror support
+
+on:
+  push:
+    branches:
+      - fix/mirrored-community-images
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the operator
+        run: |
+          version=$(jq -r '.mongodbOperator' release.json)
+          image="ghcr.io/${GITHUB_REPOSITORY}:$version-${GITHUB_SHA::12}"
+          docker build -f docker/mongodb-kubernetes-operator/Dockerfile \
+            --build-arg version="$version" \
+            --build-arg use_race=false \
+            --build-arg log_automation_config_diff=false \
+            --label "org.opencontainers.image.source=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --tag "$image" .
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+
+      - name: Publish to GHCR
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE"

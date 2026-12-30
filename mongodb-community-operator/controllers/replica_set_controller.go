@@ -896,7 +896,8 @@ func getMongoDBImage(repoUrl, mongodbImage, mongodbImageType, version string) st
 	}
 	mongoImageName := mongodbImage
 	for _, officialUrl := range construct.OfficialMongodbRepoUrls {
-		if repoUrl == officialUrl {
+		// Pull-through mirrors keep the upstream registry and repository in the path.
+		if mongodbImageType != "" && (repoUrl == officialUrl || strings.HasSuffix(repoUrl, "/"+officialUrl)) {
 			return fmt.Sprintf("%s/%s:%s-%s", repoUrl, mongoImageName, version, mongodbImageType)
 		}
 	}
